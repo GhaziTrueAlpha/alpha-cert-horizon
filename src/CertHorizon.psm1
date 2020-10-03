@@ -43,4 +43,27 @@ function ConvertTo-CertRow {
     }
 }
 
-Export-ModuleMember -Function Get-CertDnsNames, ConvertTo-CertRow
+function Get-CertExpiryReport {
+    [CmdletBinding()]
+    param(
+        [ValidateRange(0, 3650)][int]$ThresholdDays = 30,
+        [string[]]$Stores = @('LocalMachine', 'CurrentUser'),
+        [switch]$IncludeAll,
+        [datetime]$Now = [datetime]::UtcNow
+    )
+    if (-not (Test-Path -LiteralPath 'Cert:')) { throw 'Certificate provider (Cert:) is unavailable on this host.' }
+    foreach ($name in $Stores) {
+        $root = Join-Path -Path 'Cert:' -ChildPath $name
+        if (-not (Test-Path -LiteralPath $root)) { continue }
+        $storeDirs = @(Get-ChildItem -LiteralPath $root -ErrorAction SilentlyContinue | Where-Object PSIsContainer)
+        foreach ($dir in $storeDirs) {
+            foreach ($cert in @(Get-ChildItem -LiteralPath $dir.PSPath -ErrorAction SilentlyContinue)) {
+                if ($cert -isnot [System.Security.Cryptography.X509Certificates.X509Certificate2]) { continue }
+                $row = ConvertTo-CertRow -Certificate $cert -Now $Now -ThresholdDays $ThresholdDays -StoreName ($name + '/' + $dir.PSChildName)
+                if ($IncludeAll -or $row.Status -ne 'Ok') { $row }
+            }
+        }
+    }
+}
+
+Export-ModuleMember -Function Get-CertDnsNames, ConvertTo-CertRow, Get-CertExpiryReport
