@@ -3,3 +3,6 @@
 ## v0.3.0 — 2020-08-06
 - outline walk certificate store roots and aggregate expiry rows implementation notes in DEVLOG
 
+## v0.5.0 — 2020-10-14
+- tighten add CertHorizon CLI entrypoint with sorted table output implementation notes in DEVLOG
+
