@@ -6,3 +6,6 @@
 ## v0.5.0 — 2020-10-14
 - tighten add CertHorizon CLI entrypoint with sorted table output implementation notes in DEVLOG
 
+## v0.7.0 — 2022-05-11
+- polish support JSON and CSV report formats in CLI implementation notes in DEVLOG
+
