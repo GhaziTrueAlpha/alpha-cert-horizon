@@ -9,3 +9,6 @@
 ## v0.7.0 — 2022-05-11
 - polish support JSON and CSV report formats in CLI implementation notes in DEVLOG
 
+## v0.9.0 — 2022-10-16
+- capture add alarm exit codes and NoFail switch for automation implementation notes in DEVLOG
+
