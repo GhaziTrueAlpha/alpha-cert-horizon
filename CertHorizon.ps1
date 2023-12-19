@@ -4,7 +4,8 @@ param(
     [ValidateSet('LocalMachine', 'CurrentUser')][string[]]$Stores = @('LocalMachine', 'CurrentUser'),
     [ValidateSet('Table', 'Json', 'Csv')][string]$Format = 'Table',
     [switch]$All,
-    [datetime]$Now = [datetime]::UtcNow
+    [datetime]$Now = [datetime]::UtcNow,
+    [switch]$NoFail
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
@@ -19,4 +20,7 @@ if ($Format -eq 'Json') {
 } else {
     $rows | Format-Table -AutoSize Store, DaysLeft, Status, Subject, DnsNames | Out-String -Width 240
 }
+if ($NoFail) { exit 0 }
+if (@($rows | Where-Object Status -eq 'Expired').Count -gt 0) { exit 2 }
+if (@($rows | Where-Object Status -eq 'Critical').Count -gt 0) { exit 1 }
 exit 0
