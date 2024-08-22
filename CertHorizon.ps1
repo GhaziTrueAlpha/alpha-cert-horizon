@@ -1,6 +1,7 @@
 [CmdletBinding()]
 param(
     [ValidateRange(0, 3650)][int]$ThresholdDays = 30,
+    [ValidateRange(1, 3650)][int]$CriticalDays = 7,
     [ValidateSet('LocalMachine', 'CurrentUser')][string[]]$Stores = @('LocalMachine', 'CurrentUser'),
     [ValidateSet('Table', 'Json', 'Csv')][string]$Format = 'Table',
     [switch]$All,
@@ -10,7 +11,7 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 Import-Module (Join-Path $PSScriptRoot 'src/CertHorizon.psm1') -Force
-$rows = @(Get-CertExpiryReport -ThresholdDays $ThresholdDays -Stores $Stores -IncludeAll:$All -Now $Now | Sort-Object DaysLeft, Store, Subject)
+$rows = @(Get-CertExpiryReport -ThresholdDays $ThresholdDays -CriticalDays $CriticalDays -Stores $Stores -IncludeAll:$All -Now $Now | Sort-Object DaysLeft, Store, Subject)
 if ($Format -eq 'Json') {
     if ($rows.Count -eq 0) { '[]' } else { ConvertTo-Json -InputObject $rows -Depth 3 }
 } elseif ($Format -eq 'Csv') {

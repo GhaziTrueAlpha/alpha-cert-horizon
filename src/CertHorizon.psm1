@@ -20,13 +20,16 @@ function ConvertTo-CertRow {
         [Parameter(Mandatory)][System.Security.Cryptography.X509Certificates.X509Certificate2]$Certificate,
         [Parameter(Mandatory)][datetime]$Now,
         [ValidateRange(0, 3650)][int]$ThresholdDays = 30,
+        [ValidateRange(1, 3650)][int]$CriticalDays = 7,
         [string]$StoreName = 'Unknown'
     )
     $utcNow = $Now.ToUniversalTime()
     $notBefore = $Certificate.NotBefore.ToUniversalTime()
     $notAfter = $Certificate.NotAfter.ToUniversalTime()
     $daysLeft = [int][math]::Floor(($notAfter - $utcNow).TotalDays)
+    $critical = [math]::Min($CriticalDays, $ThresholdDays)
     if ($notAfter -lt $utcNow) { $status = 'Expired' }
+    elseif ($daysLeft -le $critical) { $status = 'Critical' }
     elseif ($daysLeft -le $ThresholdDays) { $status = 'Warning' }
     else { $status = 'Ok' }
     $dns = @(Get-CertDnsNames -Certificate $Certificate)
@@ -47,6 +50,7 @@ function Get-CertExpiryReport {
     [CmdletBinding()]
     param(
         [ValidateRange(0, 3650)][int]$ThresholdDays = 30,
+        [ValidateRange(1, 3650)][int]$CriticalDays = 7,
         [string[]]$Stores = @('LocalMachine', 'CurrentUser'),
         [switch]$IncludeAll,
         [datetime]$Now = [datetime]::UtcNow
@@ -59,7 +63,7 @@ function Get-CertExpiryReport {
         foreach ($dir in $storeDirs) {
             foreach ($cert in @(Get-ChildItem -LiteralPath $dir.PSPath -ErrorAction SilentlyContinue)) {
                 if ($cert -isnot [System.Security.Cryptography.X509Certificates.X509Certificate2]) { continue }
-                $row = ConvertTo-CertRow -Certificate $cert -Now $Now -ThresholdDays $ThresholdDays -StoreName ($name + '/' + $dir.PSChildName)
+                $row = ConvertTo-CertRow -Certificate $cert -Now $Now -ThresholdDays $ThresholdDays -CriticalDays $CriticalDays -StoreName ($name + '/' + $dir.PSChildName)
                 if ($IncludeAll -or $row.Status -ne 'Ok') { $row }
             }
         }
