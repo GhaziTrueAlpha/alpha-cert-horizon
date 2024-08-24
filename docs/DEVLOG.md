@@ -12,3 +12,6 @@
 ## v0.9.0 — 2022-10-16
 - capture add alarm exit codes and NoFail switch for automation implementation notes in DEVLOG
 
+## v0.12.0 — 2024-08-24
+- record document CLI options with comment-based help for operators implementation notes in DEVLOG
+
