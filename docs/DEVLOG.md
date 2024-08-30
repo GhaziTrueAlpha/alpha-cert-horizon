@@ -15,3 +15,6 @@
 ## v0.12.0 — 2024-08-24
 - record document CLI options with comment-based help for operators implementation notes in DEVLOG
 
+## v0.13.0 — 2024-08-30
+- refine document CLI options with comment-based help for operators implementation notes in DEVLOG
+
