@@ -1,3 +1,11 @@
+<#
+.SYNOPSIS
+Scans Windows certificate stores and alarms when certificates enter the expiry horizon.
+.DESCRIPTION
+Exit codes: 0 when nothing expired or critical, 1 when a certificate is Critical, 2 when any certificate is Expired. Use -NoFail for reporting-only runs.
+.EXAMPLE
+pwsh ./CertHorizon.ps1 -ThresholdDays 21 -Format Json
+#>
 [CmdletBinding()]
 param(
     [ValidateRange(0, 3650)][int]$ThresholdDays = 30,
