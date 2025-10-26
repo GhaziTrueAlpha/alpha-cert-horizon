@@ -18,3 +18,6 @@
 ## v0.13.0 — 2024-08-30
 - refine document CLI options with comment-based help for operators implementation notes in DEVLOG
 
+## v0.15.0 — 2025-10-26
+- polish add Pester-free certificate expiry assertions using self-signed certs implementation notes in DEVLOG
+
