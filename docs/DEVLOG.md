@@ -21,3 +21,6 @@
 ## v0.15.0 — 2025-10-26
 - polish add Pester-free certificate expiry assertions using self-signed certs implementation notes in DEVLOG
 
+## v0.16.0 — 2025-11-11
+- expand add Pester-free certificate expiry assertions using self-signed certs implementation notes in DEVLOG
+
