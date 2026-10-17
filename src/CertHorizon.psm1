@@ -5,13 +5,18 @@ function Get-CertDnsNames {
     $names = [System.Collections.Generic.List[string]]::new()
     foreach ($ext in $Certificate.Extensions) {
         if ($ext -isnot [System.Security.Cryptography.X509Certificates.X509SubjectAlternativeNameExtension]) { continue }
-        foreach ($dns in $ext.EnumerateDnsNames()) {
-            if (-not [string]::IsNullOrWhiteSpace($dns) -and -not $names.Contains($dns.Trim())) {
-                $names.Add($dns.Trim())
+        try {
+            foreach ($dns in $ext.EnumerateDnsNames()) {
+                $clean = $dns.Trim().ToLowerInvariant()
+                if ($clean.Length -gt 0 -and -not $names.Contains($clean)) { $names.Add($clean) }
             }
+        } catch {
+            Write-Verbose ('Skipping unreadable SAN extension: ' + $_.Exception.Message)
         }
     }
-    return $names.ToArray()
+    $sorted = $names.ToArray()
+    [Array]::Sort($sorted, [System.StringComparer]::Ordinal)
+    return $sorted
 }
 
 function ConvertTo-CertRow {
@@ -58,12 +63,14 @@ function Get-CertExpiryReport {
     if (-not (Test-Path -LiteralPath 'Cert:')) { throw 'Certificate provider (Cert:) is unavailable on this host.' }
     foreach ($name in $Stores) {
         $root = Join-Path -Path 'Cert:' -ChildPath $name
-        if (-not (Test-Path -LiteralPath $root)) { continue }
+        if (-not (Test-Path -LiteralPath $root)) { Write-Verbose ('Store root missing: ' + $root); continue }
         $storeDirs = @(Get-ChildItem -LiteralPath $root -ErrorAction SilentlyContinue | Where-Object PSIsContainer)
         foreach ($dir in $storeDirs) {
-            foreach ($cert in @(Get-ChildItem -LiteralPath $dir.PSPath -ErrorAction SilentlyContinue)) {
+            $certs = @(Get-ChildItem -LiteralPath $dir.PSPath -ErrorAction SilentlyContinue)
+            foreach ($cert in $certs) {
                 if ($cert -isnot [System.Security.Cryptography.X509Certificates.X509Certificate2]) { continue }
-                $row = ConvertTo-CertRow -Certificate $cert -Now $Now -ThresholdDays $ThresholdDays -CriticalDays $CriticalDays -StoreName ($name + '/' + $dir.PSChildName)
+                $label = $name + '/' + $dir.PSChildName
+                $row = ConvertTo-CertRow -Certificate $cert -Now $Now -ThresholdDays $ThresholdDays -CriticalDays $CriticalDays -StoreName $label
                 if ($IncludeAll -or $row.Status -ne 'Ok') { $row }
             }
         }
