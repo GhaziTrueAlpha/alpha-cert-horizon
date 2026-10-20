@@ -24,3 +24,6 @@
 ## v0.16.0 — 2025-11-11
 - expand add Pester-free certificate expiry assertions using self-signed certs implementation notes in DEVLOG
 
+## v0.19.0 — 2026-10-20
+- summarize extend tests for deduped sorted SANs, critical overrides, and wider horizons implementation...
+
