@@ -16,6 +16,7 @@ function New-TestCert {
     if ($San) {
         $builder = [System.Security.Cryptography.X509Certificates.SubjectAlternativeNameBuilder]::new()
         $builder.AddDnsName($DnsName)
+        $builder.AddDnsName('ALT.' + $DnsName.ToUpperInvariant())
         $builder.AddDnsName('alt.' + $DnsName)
         $req.CertificateExtensions.Add($builder.Build())
     }
@@ -30,9 +31,11 @@ $ok = New-TestCert -DnsName 'ok.test' -NotBeforeDays -1 -NotAfterDays 90
 $row = ConvertTo-CertRow -Certificate $expired -Now $now -ThresholdDays 30
 Assert-Equal $row.Status 'Expired' 'expired status'
 Assert-Equal ($row.DaysLeft -lt 0) $true 'expired days negative'
-Assert-Equal $row.DnsNames 'expired.test;alt.expired.test' 'SAN names joined'
+Assert-Equal $row.DnsNames 'alt.expired.test;expired.test' 'SANs sorted, lowercased, deduped'
 Assert-Equal (ConvertTo-CertRow -Certificate $critical -Now $now -ThresholdDays 30).Status 'Critical' 'critical status'
 Assert-Equal (ConvertTo-CertRow -Certificate $warning -Now $now -ThresholdDays 30).Status 'Warning' 'warning status'
+Assert-Equal (ConvertTo-CertRow -Certificate $warning -Now $now -ThresholdDays 30 -CriticalDays 25).Status 'Critical' 'critical override'
 Assert-Equal (ConvertTo-CertRow -Certificate $ok -Now $now -ThresholdDays 30).Status 'Ok' 'ok status'
+Assert-Equal (ConvertTo-CertRow -Certificate $ok -Now $now -ThresholdDays 100).Status 'Warning' 'wider horizon warns'
 Assert-Equal @(Get-CertDnsNames -Certificate $ok).Count 0 'empty SAN'
 Write-Host ('CertHorizon tests passed: ' + $script:Passed + ' assertions')
