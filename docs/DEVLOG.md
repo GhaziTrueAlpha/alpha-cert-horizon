@@ -27,3 +27,6 @@
 ## v0.19.0 — 2026-10-20
 - summarize extend tests for deduped sorted SANs, critical overrides, and wider horizons implementation...
 
+## v0.21.0 — 2026-11-30
+- document classify not-yet-valid certificates as Pending and cover the final edge case implementation notes...
+
