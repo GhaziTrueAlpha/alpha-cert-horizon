@@ -30,3 +30,6 @@
 ## v0.21.0 — 2026-11-30
 - document classify not-yet-valid certificates as Pending and cover the final edge case implementation notes...
 
+## v0.22.0 — 2026-12-08
+- polish classify not-yet-valid certificates as Pending and cover the final edge case implementation notes...
+
