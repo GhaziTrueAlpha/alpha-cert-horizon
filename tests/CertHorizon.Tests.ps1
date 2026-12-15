@@ -28,6 +28,7 @@ $expired = New-TestCert -DnsName 'expired.test' -NotBeforeDays -30 -NotAfterDays
 $critical = New-TestCert -DnsName 'critical.test' -NotBeforeDays -1 -NotAfterDays 3 -San
 $warning = New-TestCert -DnsName 'warning.test' -NotBeforeDays -1 -NotAfterDays 20 -San
 $ok = New-TestCert -DnsName 'ok.test' -NotBeforeDays -1 -NotAfterDays 90
+$pending = New-TestCert -DnsName 'pending.test' -NotBeforeDays 5 -NotAfterDays 40
 $row = ConvertTo-CertRow -Certificate $expired -Now $now -ThresholdDays 30
 Assert-Equal $row.Status 'Expired' 'expired status'
 Assert-Equal ($row.DaysLeft -lt 0) $true 'expired days negative'
@@ -37,5 +38,6 @@ Assert-Equal (ConvertTo-CertRow -Certificate $warning -Now $now -ThresholdDays 3
 Assert-Equal (ConvertTo-CertRow -Certificate $warning -Now $now -ThresholdDays 30 -CriticalDays 25).Status 'Critical' 'critical override'
 Assert-Equal (ConvertTo-CertRow -Certificate $ok -Now $now -ThresholdDays 30).Status 'Ok' 'ok status'
 Assert-Equal (ConvertTo-CertRow -Certificate $ok -Now $now -ThresholdDays 100).Status 'Warning' 'wider horizon warns'
+Assert-Equal (ConvertTo-CertRow -Certificate $pending -Now $now -ThresholdDays 30).Status 'Pending' 'not-yet-valid status'
 Assert-Equal @(Get-CertDnsNames -Certificate $ok).Count 0 'empty SAN'
 Write-Host ('CertHorizon tests passed: ' + $script:Passed + ' assertions')

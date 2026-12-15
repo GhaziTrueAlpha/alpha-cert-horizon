@@ -33,7 +33,8 @@ function ConvertTo-CertRow {
     $notAfter = $Certificate.NotAfter.ToUniversalTime()
     $daysLeft = [int][math]::Floor(($notAfter - $utcNow).TotalDays)
     $critical = [math]::Min($CriticalDays, $ThresholdDays)
-    if ($notAfter -lt $utcNow) { $status = 'Expired' }
+    if ($notBefore -gt $utcNow) { $status = 'Pending' }
+    elseif ($notAfter -lt $utcNow) { $status = 'Expired' }
     elseif ($daysLeft -le $critical) { $status = 'Critical' }
     elseif ($daysLeft -le $ThresholdDays) { $status = 'Warning' }
     else { $status = 'Ok' }
